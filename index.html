@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Ranjeeth Race Race Event</title>
+
+<style>
+body {
+  font-family: monospace;
+  background: #0f172a;
+  color: #e5e7eb;
+  text-align: center;
+  padding-top: 30px;
+}
+
+button {
+  font-size: 22px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: bold;
+}
+
+h2 { color: #38bdf8; }
+
+#movieTitle {
+  font-size: 36px;
+  margin-top: 80px;
+}
+
+#scene {
+  display: none;
+  font-size: 24px;
+  max-width: 750px;
+  margin: 40px auto;
+  padding: 20px;
+  border: 2px solid #38bdf8;
+  border-radius: 12px;
+  background: rgba(15,23,42,0.9);
+  line-height: 1.6;
+}
+
+#bar {
+  width: 320px;
+  height: 26px;
+  border: 2px solid #38bdf8;
+  margin: 20px auto;
+  border-radius: 6px;
+  overflow: hidden;
+  display: none;
+}
+
+#fill {
+  height: 100%;
+  width: 100%;
+  background: #38bdf8;
+}
+
+#log {
+  font-size: 22px;
+  min-height: 120px;
+  display: none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="movieTitle">🎬 RANJEETH RACE RACE EVENT 🎬</div>
+<button id="startBtn">▶ START MOVIE</button>
+
+<div id="scene"></div>
+
+<h2 id="gameTitle" style="display:none;">🏃 RANJEETH RUNNING SIMULATOR 🎮</h2>
+<div id="bar"><div id="fill"></div></div>
+<div id="log"></div>
+
+<script>
+const scene = document.getElementById("scene");
+const startBtn = document.getElementById("startBtn");
+const movieTitle = document.getElementById("movieTitle");
+const gameTitle = document.getElementById("gameTitle");
+const bar = document.getElementById("bar");
+const fill = document.getElementById("fill");
+const log = document.getElementById("log");
+
+let voices = [];
+
+/* ---------- LOAD VOICES ---------- */
+speechSynthesis.onvoiceschanged = () => {
+  voices = speechSynthesis.getVoices();
+};
+
+/* ---------- SPEAK ---------- */
+function speak(text) {
+  speechSynthesis.cancel();
+  const msg = new SpeechSynthesisUtterance(text);
+  msg.rate = 0.9;
+  msg.pitch = 1;
+  msg.volume = 1;
+  const voice = voices.find(v => v.lang.startsWith("en")) || voices[0];
+  if (voice) msg.voice = voice;
+  speechSynthesis.speak(msg);
+}
+
+/* ---------- STORY ---------- */
+const journey = [
+  "Anudeep wakes up in his room",
+  "He checks his phone and sees Ranjeeth running challenge",
+  "He changes clothes with full confidence",
+  "He leaves the room",
+  "Travelling to Ranjeeth Stadium",
+  "Stadium reached, crowd cheering loudly"
+];
+
+const anudeepComments = [
+  "Ladies and gentlemen, Ranjeeth confidence is at hundred percent",
+  "But training seems to be zero percent",
+  "Ah, stamina dropping faster than phone battery",
+  "This is what happens when gym membership is only for photos",
+  "And finally, Ranjeeth legs have officially resigned"
+];
+
+const chase = [
+  "Ranjeeth hears Anudeep commentary",
+  "His ego is damaged badly",
+  "Ranjeeth shouts wait Anudeep",
+  "Anudeep runs away from the stadium",
+  "They reach the main road",
+  "Speed breakers ignored",
+  "Entering Anudeep street",
+  "Anudeep reaches his room and locks the door",
+  "Ranjeeth breathing heavily outside",
+  "To be continued",
+  "Moral. Never commentate without cardio"
+];
+
+let index = 0;
+
+/* ---------- START ---------- */
+startBtn.onclick = () => {
+  startBtn.style.display = "none";
+  movieTitle.style.display = "none";
+  scene.style.display = "block";
+  playJourney();
+};
+
+function playJourney() {
+  scene.innerHTML = "🎬 " + journey[index];
+  speak(journey[index]);
+  index++;
+
+  if (index < journey.length) {
+    setTimeout(playJourney, 3500);
+  } else {
+    setTimeout(startGame, 4000);
+  }
+}
+
+/* ---------- GAME ---------- */
+let stamina = 100;
+let e = 0;
+
+function startGame() {
+  scene.style.display = "none";
+  gameTitle.style.display = "block";
+  bar.style.display = "block";
+  log.style.display = "block";
+
+  speak("The race begins now");
+
+  const run = setInterval(() => {
+    stamina -= Math.floor(Math.random() * 7) + 4;
+    if (stamina < 0) stamina = 0;
+    fill.style.width = stamina + "%";
+
+    let text = "";
+
+    if (stamina > 60) {
+      text = "Running smoothly";
+    } else if (stamina > 30) {
+      text = "Struggling a little";
+    } else if (stamina > 5) {
+      text = "Heavy breathing detected";
+    } else {
+      clearInterval(run);
+
+      log.innerHTML =
+        "❌ STAMINA DEPLETED<br><br>" +
+        "🎤 Commentator Anudeep:<br>" +
+        "“Training skipped, confidence maxed” 😂<br>" +
+        "“Bro trained only fingers, not legs” 😂";
+
+      speak("Stamina depleted. Ranjeeth has stopped running");
+
+      setTimeout(playAnudeepCommentary, 3500);
+      return;
+    }
+
+    log.innerHTML = text;
+    speak(text);
+  }, 3000);
+}
+
+/* ---------- ANUDEEP COMMENTARY ---------- */
+function playAnudeepCommentary() {
+  let i = 0;
+
+  function nextComment() {
+    if (i >= anudeepComments.length) {
+      setTimeout(startChase, 2000);
+      return;
+    }
+    log.innerHTML = "🎤 Anudeep: " + anudeepComments[i];
+    speak(anudeepComments[i]);
+    i++;
+    setTimeout(nextComment, 3500);
+  }
+
+  nextComment();
+}
+
+/* ---------- CHASE ---------- */
+let c = 0;
+function startChase() {
+  gameTitle.style.display = "none";
+  bar.style.display = "none";
+  log.style.display = "none";
+  scene.style.display = "block";
+
+  function nextChase() {
+    scene.innerHTML = "🔥 " + chase[c];
+    speak(chase[c]);
+    c++;
+    if (c < chase.length) setTimeout(nextChase, 3500);
+  }
+  nextChase();
+}
+</script>
+
+</body>
+</html>
